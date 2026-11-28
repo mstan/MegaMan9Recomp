@@ -12,7 +12,7 @@ adaptive display settings and game-specific mods.
 - Persistent controller/display settings, original native progress and a
   stable window when opening settings or moving through the supported Wii Menu route.
 
-![Mega Man 9 stage selection with its adaptive widescreen presentation](images/mega-man-9-running.png)
+![Mega Man 9 stage selection with its adaptive widescreen presentation](docs/images/mega-man-9-running.png)
 
 *Stage selection using the adaptive presentation. Bitmap artwork keeps its
 original detail.*
@@ -73,3 +73,10 @@ outside its qualified scope.
 
 See [building and releases](building.md) for all three desktop platforms.
 Mega Man and its original assets belong to their respective rights holders.
+
+## Build from source
+
+Initialize the pinned submodules, then run `python tools/build.py --inputs-dir
+/path/to/verified-build-inputs --build-dir /path/to/build --output-dir /path/to/output`.
+Add `--check` to inspect prerequisites and the resolved HLE source providers.
+The original game WAD is imported by the application; it is never a compilation input.
