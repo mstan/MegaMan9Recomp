@@ -3,8 +3,9 @@
 static const char* game_caption(const WiiGx* gx){(void)gx;return "Mega Man 9";}
 static bool product_pointing(const WiiGx* gx){(void)gx;return false;}
 static bool product_default_fit(const RecompLauncherCGameInfo* game){(void)game;return false;}
+static bool product_renderer_active(const WiiGx* gx){return gx->title==0x1000157523945ull;}
 static bool product_active(const WiiGx* gx){return gx->title==0x1000157523945ull;}
-static void product_extent(unsigned w,unsigned h,bool fit){(void)w;(void)h;(void)fit;}
+static void product_extent(const WiiGx* gx,unsigned w,unsigned h,bool fit){(void)gx;(void)w;(void)h;(void)fit;}
 static void product_in_session(void){wii_launcher_mods_in_session();}
 static void product_mod_finish(const RecompLauncherCGameInfo* game,const RecompLauncherCSettings* before){(void)game;(void)before;}
 static void product_host_actions(unsigned held){wii_mm9_mods_host_actions(held);}
