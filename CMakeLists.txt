@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.25)
+project(MegaMan9Recomp LANGUAGES C CXX)
+set(WIILLR_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/wiillr" CACHE PATH "Pinned Wii engine")
+set(WIILLR_PRODUCT_CMAKE "${CMAKE_CURRENT_SOURCE_DIR}/product.cmake" CACHE FILEPATH "Consumer product")
+add_subdirectory("${WIILLR_ROOT}" engine)

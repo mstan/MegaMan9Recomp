@@ -1,0 +1,17 @@
+{
+  "name": "Mega Man 9",
+  "engine_product": "mega-man-9",
+  "archive_prefix": "MegaMan9Recomp",
+  "version": "0.1.2",
+  "cmake": "product.cmake",
+  "readme": "README.md",
+  "release_channel": "preview",
+  "package": {
+    "Import": "wad",
+    "Boot": "title/00010001/57523945/content/0000000a.app",
+    "Uid": 4096,
+    "Gid": 12344,
+    "Ios": 37
+  },
+  "common_key": true
+}
