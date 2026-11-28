@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 option(WIILLR_MM9_DLC "Verified installed DLC provider" ON)
+set_property(SOURCE native/package.cpp APPEND PROPERTY COMPILE_DEFINITIONS WIILLR_GAME_PACKAGE_IOS=37)
 target_sources(wii_boot PRIVATE "${WIILLR_MM9_ROOT}/src/mm9_dlc.c" "${WIILLR_MM9_ROOT}/src/mm9_mods.c")
 set_property(SOURCE "${WIILLR_MM9_ROOT}/src/mm9_dlc.c" APPEND PROPERTY COMPILE_DEFINITIONS WIILLR_MM9_DLC=$<BOOL:${WIILLR_MM9_DLC}>)
 set(WIILLR_MM9_RENDERER "none" CACHE STRING "MM9 renderer: none, reference, oracle, declared-slice or strict")

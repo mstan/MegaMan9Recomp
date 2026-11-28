@@ -24,6 +24,7 @@ def main():
     parser.add_argument('--arch')
     parser.add_argument('--cmake-definition',action='append',default=[])
     parser.add_argument('--no-package',action='store_true')
+    parser.add_argument('--common-key',type=Path,help='Explicit private WAD packaging input')
     args=parser.parse_args()
     machine=(args.arch or platform.machine()).lower()
     machine={'amd64':'x86_64','x64':'x86_64','aarch64':'arm64'}.get(machine,machine)
@@ -48,6 +49,8 @@ def main():
     shutil.copy2(ROOT/'LICENSE',Path(products['licenses_dir'])/'MegaMan9Recomp-GPL3.txt')
     shutil.copy2(ROOT/'LICENSING.md',Path(products['licenses_dir'])/'MegaMan9Recomp-LICENSING.md')
     if args.no_package:return 0
-    return subprocess.call([sys.executable,str(ROOT/'tools/package.py'),
-                            '--build-dir',str(args.build_dir.resolve()),'--output-dir',str(args.output_dir.resolve())])
+    command=[sys.executable,str(ROOT/'tools/package.py'),
+             '--build-dir',str(args.build_dir.resolve()),'--output-dir',str(args.output_dir.resolve())]
+    if args.common_key:command+=['--common-key',str(args.common_key.resolve(strict=True))]
+    return subprocess.call(command)
 if __name__=='__main__':raise SystemExit(main())

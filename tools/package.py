@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--build-dir',type=Path,required=True)
     parser.add_argument('--output-dir',type=Path,required=True)
     parser.add_argument('--platform',choices=['windows','linux','macos'])
+    parser.add_argument('--common-key',type=Path,help='Explicit private WAD packaging input')
     args=parser.parse_args()
     product=json.loads((ROOT/'product.json').read_text(encoding='utf-8'))
     build=args.build_dir.resolve()
@@ -42,6 +43,7 @@ def main():
              '--inputs-dir',str(output_path(metadata['inputs_dir'])),'--native-exe',str(output_path(metadata['native_exe'])),
              '--gx-library',str(output_path(metadata['gx_library']))]
     if args.platform:command+=['--platform',args.platform]
+    if args.common_key:command+=['--common-key',str(args.common_key.resolve(strict=True))]
     return subprocess.call(command)
 
 if __name__=='__main__':raise SystemExit(main())
