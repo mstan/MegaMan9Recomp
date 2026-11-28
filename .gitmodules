@@ -1,3 +1,6 @@
 [submodule "wiillr"]
 	path = wiillr
 	url = https://github.com/mstan/wiillr.git
+[submodule "external/WiiMenuProvider"]
+	path = external/WiiMenuProvider
+	url = https://github.com/mstan/wii-menu-recomp.git

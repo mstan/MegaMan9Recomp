@@ -21,5 +21,12 @@
   "empty_profile_check": {
     "returncode": 2,
     "stderr_contains": "import the supported Mega Man 9 (USA) WAD first"
-  }
+  },
+  "source_providers": [
+    {
+      "name": "wii-menu",
+      "path": "external/WiiMenuProvider",
+      "repository": "https://github.com/mstan/wii-menu-recomp.git"
+    }
+  ]
 }
