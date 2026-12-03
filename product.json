@@ -1,6 +1,9 @@
 {
   "name": "Mega Man 9",
-  "original": {"boot_sha1": "58858c8566a55edeecc6ef9182d76b61c3897142"},
+  "original": {
+    "boot_sha1": "58858c8566a55edeecc6ef9182d76b61c3897142",
+    "program": {"content_index": 1, "sha1": "29aee6d6bf467760a769a9fefe9a7a43e699a70d", "compression": "lz11"}
+  },
   "engine_product": "mega-man-9",
   "archive_prefix": "MegaMan9Recomp",
   "version": "0.1.2",

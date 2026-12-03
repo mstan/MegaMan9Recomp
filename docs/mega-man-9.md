@@ -25,10 +25,9 @@ DLC WAD, then launch. Import preserves the original ticket and metadata and
 verifies decrypted content hashes. Unsupported boot revisions are rejected.
 No game WAD, DLC, NAND or DSP firmware is included.
 
-WAD decryption requires a separate common-key input. A source build can use
-`WIILLR_COMMON_KEY` pointing to your 16-byte key file, or the private packaging
-input `system/wii-common-key.bin`. Key material is never stored in Git. HLE
-audio uses the firmware-free coefficient path.
+Select your original BootMii Wii backup under **Wii system backup**, then
+choose **Import system backup**. The application reads and remembers the
+required system data automatically. HLE audio requires no separate firmware.
 
 Your managed NAND, licenses, native progress and launcher choices live in the
 per-user **Mega Man 9** preferences directory. Updates reuse that directory.
