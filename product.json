@@ -1,5 +1,9 @@
 {
   "name": "Mega Man 9",
+  "original": {
+    "boot_sha1": "58858c8566a55edeecc6ef9182d76b61c3897142",
+    "program": {"content_index": 1, "sha1": "29aee6d6bf467760a769a9fefe9a7a43e699a70d", "compression": "lz11"}
+  },
   "engine_product": "mega-man-9",
   "archive_prefix": "MegaMan9Recomp",
   "version": "0.1.2",
@@ -13,7 +17,6 @@
     "Gid": 12344,
     "Ios": 37
   },
-  "common_key": true,
   "catalog": {
     "path": "catalog",
     "prepared_sha256": "387171115fcbb5885071be970860812403139f2fac3f42f9532092f80344860f"
@@ -26,7 +29,11 @@
     {
       "name": "wii-menu",
       "path": "external/WiiMenuProvider",
-      "repository": "https://github.com/mstan/wii-menu-recomp.git"
+      "repository": "https://github.com/mstan/wii-menu-recomp.git",
+      "checkout": "source",
+      "revision": "9c6cfa3ff986233ab2415a5ca7681dcd6944ab73",
+      "cmake_variable": "WIILLR_MENU_PROVIDER_ROOT"
     }
-  ]
+  ],
+  "cover": "assets/boxart.png"
 }

@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "wiillr/mm9_dlc.h"
+#include "wiillr/mm9_mods.h"
+#if WIILLR_MM9_RENDERER
+#include "wiillr/mm9_renderer_hook.h"
+#endif
+enum {HOOK_MODS=1,HOOK_DLC=2,HOOK_RENDERER=4};
 static void mm9_hook_pages(void) {
     /* SAVE returns false after staging its native snapshot: it must still
      * run before the original body, including when that body is bound. */

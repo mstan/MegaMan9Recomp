@@ -25,10 +25,12 @@ DLC WAD, then launch. Import preserves the original ticket and metadata and
 verifies decrypted content hashes. Unsupported boot revisions are rejected.
 No game WAD, DLC, NAND or DSP firmware is included.
 
-WAD decryption requires a separate common-key input. A source build can use
-`WIILLR_COMMON_KEY` pointing to your 16-byte key file, or the private packaging
-input `system/wii-common-key.bin`. Key material is never stored in Git. HLE
-audio uses the firmware-free coefficient path.
+On first launch, select your original BootMii Wii backup under **Wii system
+backup**, then choose **Import system backup**. The application reads the
+required system data automatically and remembers it in your player preferences.
+Use a backup with BootMii's appended system data. No key or backup content is included in the release. The same original backup
+can supply system data when building your original channel from source. HLE audio uses the
+firmware-free coefficient path.
 
 Your managed NAND, licenses, native progress and launcher choices live in the
 per-user **Mega Man 9** preferences directory. Updates reuse that directory.
@@ -71,12 +73,25 @@ A launcher option to start initially through Wii Menu is not included in this
 release. Arbitrary Wii games and broad renderer/upscale performance claims are
 outside its qualified scope.
 
-See [building and releases](building.md) for all three desktop platforms.
+See the engine's [building guide](https://github.com/mstan/wiillr/blob/main/docs/building.md) for desktop source builds.
 Mega Man and its original assets belong to their respective rights holders.
 
-## Build from source
+## Source build
 
-Initialize the pinned submodules, then run `python tools/build.py --inputs-dir
-/path/to/verified-build-inputs --build-dir /path/to/build --output-dir /path/to/output`.
-Add `--check` to inspect prerequisites and the resolved HLE source providers.
-The original game WAD is imported by the application; it is never a compilation input.
+Initialize the pinned engine recursively, then use its shared entry:
+
+```powershell
+git submodule update --init --recursive
+python wiillr/tools/title.py --title product.json build --source ORIGINAL_GAME.wad --system-backup ORIGINAL_NAND --build-dir WORK --output-dir OUTPUT --jobs 2
+```
+
+The engine verifies the original channel/system content, generates its native
+catalog and fetches the pinned public source providers. No private catalog
+download is required. Original inputs stay read-only. Windows builds use
+MinGW-w64; release builds are optimized. Keep `WORK` outside the source tree.
+The engine also owns packaging, dependency closure and license notices.
+
+The default branch and its pins describe the source build. Existing historical
+release instructions describe their corresponding release, not this recipe.
+Build success is separate from gameplay acceptance. Preserve native saves and
+player settings when updating.
