@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+target_include_directories(wii_boot PUBLIC "${WIILLR_MM9_ROOT}/include")
 option(WIILLR_MM9_DLC "Verified installed DLC provider" ON)
 set_property(SOURCE native/package.cpp APPEND PROPERTY COMPILE_DEFINITIONS WIILLR_GAME_PACKAGE_IOS=37)
 target_sources(wii_boot PRIVATE "${WIILLR_MM9_ROOT}/src/mm9_dlc.c" "${WIILLR_MM9_ROOT}/src/mm9_mods.c")

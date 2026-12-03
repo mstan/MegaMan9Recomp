@@ -1,7 +1,28 @@
 static const unsigned char expected[1][32]={{
     0x67,0x8c,0x9e,0x1f,0x67,0xa9,0xb3,0x4c,0xd9,0x90,0x49,0xe2,0x99,0x75,0x1e,0x8d,
     0xc3,0x89,0x0b,0x1c,0xe8,0xfd,0x0e,0x09,0x17,0x9b,0x7e,0x1d,0x3c,0x71,0xfc,0x05}};
-static struct {char nand[32768],key[32768],cache[32768];} dlc;
+static struct {char nand[32768],key[32768],key_cache[32768],cache[32768];} dlc;
+static int verify_system_backup(void* context,const char* path,const char* image,
+                                RecompLauncherCBiosVerify* out) {
+    (void)context;(void)image;memset(out,0,sizeof *out);
+    size_t size=0;void* cached=SDL_LoadFile(dlc.key,&size);
+    out->ok=cached && size==16;SDL_free(cached);
+    if(out->ok){snprintf(out->detail,sizeof out->detail,"Wii system data is ready.");return 1;}
+    if(!path || !*path){snprintf(out->detail,sizeof out->detail,"Select your Wii system backup.");return 1;}
+    char error[256]={0};
+    if(wii_system_backup_check(path,error,sizeof error)) {
+        out->needs_regen=1;snprintf(out->detail,sizeof out->detail,"Ready to import your Wii system data.");
+    } else snprintf(out->detail,sizeof out->detail,"%s",error);
+    return 1;
+}
+static int prepare_system_backup(const char* path,char* error,size_t capacity,
+                                RecompLauncherCPrepareProgressFn progress,void* context) {
+    if(progress)progress(context,0,"Importing Wii system data...");
+    if(!wii_system_backup_import(path,dlc.key_cache,error,capacity))return 0;
+    snprintf(dlc.key,sizeof dlc.key,"%s",dlc.key_cache);
+    if(progress)progress(context,1,"Wii system data is ready.");
+    return 1;
+}
 static char dlc_path[32768],dlc_status[128];
 static const char* const dlc_patterns[]={"*.wad"};
 static int import_dlc(void* context,const char* path,char* error,size_t capacity) {
@@ -18,8 +39,9 @@ static bool prepare_dlc(RecompLauncherCGameInfo* game,const char* nand,const cha
     if(!base || strlen(nand)>=sizeof dlc.nand ||
        snprintf(dlc.cache,sizeof dlc.cache,"%s/dlc.cfg",directory)>=(int)sizeof dlc.cache)return false;
     strcpy(dlc.nand,nand);
+    if(snprintf(dlc.key_cache,sizeof dlc.key_cache,"%s/wii-common-key.bin",directory)>=(int)sizeof dlc.key_cache)return false;
     const int length=key && *key?snprintf(dlc.key,sizeof dlc.key,"%s",key):
-        snprintf(dlc.key,sizeof dlc.key,"%ssystem/wii-common-key.bin",base);
+        snprintf(dlc.key,sizeof dlc.key,"%s",dlc.key_cache);
     if(length<0 || length>=(int)sizeof dlc.key)return false;
     dlc_path[0]=0;size_t size=0;void* saved=SDL_LoadFile(dlc.cache,&size);
     if(saved && size<sizeof dlc_path && !memchr(saved,0,size)){memcpy(dlc_path,saved,size);dlc_path[size]=0;}
@@ -35,6 +57,17 @@ static bool prepare_dlc(RecompLauncherCGameInfo* game,const char* nand,const cha
     }
     game->import_dlc=import_dlc;game->dlc_path=dlc_path;game->dlc_status=dlc_status;
     game->dlc_patterns=dlc_patterns;game->num_dlc_patterns=1;game->dlc_filter_desc="Wii downloadable content (*.wad)";
+    static const char* const system_patterns[]={"*.bin"};
+    game->has_bios=1;game->bios_name="Wii system backup";
+    game->bios_patterns=system_patterns;game->num_bios_patterns=1;
+    game->bios_filter_desc="Original BootMii Wii backup (*.bin)";
+    game->bios_verify_for_rom=verify_system_backup;
+    game->bios_prepare_with_progress=prepare_system_backup;
+    game->bios_prepare_title="Import Wii system data";
+    game->bios_prepare_note="Choose your original BootMii nand.bin. The game reads the needed system data automatically.";
+    game->bios_prepare_button="Import system backup";
+    game->bios_prepare_busy_status="Importing Wii system data...";
+    game->bios_prepare_success_status="Wii system data is ready.";
     return true;
 }
 static bool view_supported(void) {
@@ -88,7 +121,10 @@ static bool installed_valid(const char* image,const char* nand,unsigned uid,unsi
 }
 static int import_base(const char* path,char* out,size_t capacity,char* error,size_t error_capacity) {
     WiiWadBaseInstallResult result={0};
-    if(!wii_wad_install_base(path,dlc.key,dlc.nand,0x0001000157523945ull,&result,error,error_capacity))return 0;
+    static const WiiWadBaseIdentity original={0x0001000157523945ull,0x0000000100000025ull,
+        {0x58,0x85,0x8c,0x85,0x66,0xa5,0x5e,0xde,0xec,0xc6,
+         0xef,0x91,0x82,0xd7,0x6b,0x61,0xc3,0x89,0x71,0x42}};
+    if(!wii_wad_install_base(path,dlc.key,dlc.nand,&original,&result,error,error_capacity))return 0;
     const int count=snprintf(out,capacity,"%s/%s",dlc.nand,result.boot_path);
     if(count<0 || (size_t)count>=capacity ||
        !installed_valid(out,dlc.nand,result.installed.uid,result.group_id)) {
