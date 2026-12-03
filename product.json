@@ -28,7 +28,7 @@
       "path": "external/WiiMenuProvider",
       "repository": "https://github.com/mstan/wii-menu-recomp.git",
       "checkout": "source",
-      "revision": "45d86c2c981ac6373ea32798eddc890a157e7a3a",
+      "revision": "51bf6dcf81b9d0cad7cae1adbfbdc5fdb9d0d2cf",
       "cmake_variable": "WIILLR_MENU_PROVIDER_ROOT"
     }
   ],
