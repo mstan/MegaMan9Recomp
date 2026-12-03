@@ -25,7 +25,10 @@
     {
       "name": "wii-menu",
       "path": "external/WiiMenuProvider",
-      "repository": "https://github.com/mstan/wii-menu-recomp.git"
+      "repository": "https://github.com/mstan/wii-menu-recomp.git",
+      "checkout": "source",
+      "revision": "45d86c2c981ac6373ea32798eddc890a157e7a3a",
+      "cmake_variable": "WIILLR_MENU_PROVIDER_ROOT"
     }
   ],
   "cover": "assets/boxart.png"
