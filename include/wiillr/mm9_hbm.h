@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #ifndef WIILLR_MM9_HBM_H
 #define WIILLR_MM9_HBM_H
-#include "menu_text.h"
+#include "wiillr/menu_text.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
