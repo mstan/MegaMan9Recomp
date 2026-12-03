@@ -1,5 +1,6 @@
 {
   "name": "Mega Man 9",
+  "original": {"boot_sha1": "58858c8566a55edeecc6ef9182d76b61c3897142"},
   "engine_product": "mega-man-9",
   "archive_prefix": "MegaMan9Recomp",
   "version": "0.1.2",
