@@ -70,5 +70,5 @@ A launcher option to start initially through Wii Menu is not included in this
 release. Arbitrary Wii games and broad renderer/upscale performance claims are
 outside its qualified scope.
 
-See [building and releases](building.md) for all three desktop platforms.
+See the engine's [building guide](https://github.com/mstan/wiillr/blob/main/docs/building.md) for desktop source builds.
 Mega Man and its original assets belong to their respective rights holders.
