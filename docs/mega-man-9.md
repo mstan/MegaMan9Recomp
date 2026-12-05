@@ -10,7 +10,7 @@ adaptive display settings and game-specific mods.
 - Optional Mega Man/Proto Man switching with the matching DLC, plus quick
   switching between acquired weapons.
 - Persistent controller/display settings, original native progress and a
-  stable window when opening settings or moving through the supported Wii Menu route.
+  stable window when opening and resuming settings.
 
 ![Mega Man 9 stage selection with its adaptive widescreen presentation](images/mega-man-9-running.png)
 
@@ -43,7 +43,9 @@ The intro and menu layout support both Wii 4:3 and widescreen system settings.
 
 **F1** opens in-session settings and pauses the game. **Resume** returns to the
 same point and preserves a manually resized window. Configure keyboard and
-gamepad mappings under **Controller**; keyboard HOME defaults to **A**.
+gamepad mappings under **Controller**. The shared Controller page retains a
+HOME binding row, but this package ignores that input because the original
+Wii HOME menu is disabled.
 
 The **Mods** page provides optional character switching and quick weapon
 switching, both disabled by default:
@@ -61,10 +63,11 @@ disabled.
 
 ## Wii Menu relationship
 
-This launcher starts Mega Man 9 directly. HOME's Wii Menu action returns to the
-launcher when the original Menu is not installed. An installed supported original
-Menu retains its normal handoff route. The separate [Wii Menu package](wii-menu.md)
-has system controls and does not list Mega Man 9-specific mods.
+This package starts Mega Man 9 directly. The original Wii HOME overlay is
+disabled, and this package provides no route to the Wii Menu. Use **F1** for
+launcher settings and **Resume** to continue the same game. The separate
+[Wii Menu project](https://github.com/mstan/wii-menu-recomp) provides system
+controls.
 
 A launcher option to start initially through Wii Menu is not included in this
 release. Arbitrary Wii games and broad renderer/upscale performance claims are
