@@ -19,24 +19,26 @@ original detail.*
 
 ## First launch
 
-Extract the complete package and open **Mega Man 9**. On Home, select your own
-**Wii common key** (a 16-byte file or 32 hexadecimal digits), then **Import game
-WAD** with your original USA game WAD. Press **Play**. The package contains
-compiled game code; it validates and imports your data automatically. The
-default route needs no NAND backup, BootMii `keys.bin`, BIOS or build tools.
+Extract the complete package and open **Mega Man 9**. Choose **Import game
+WAD** on Home with your original USA game WAD. In **Settings**, select your
+**Wii common key** (a 16-byte file or 32 hexadecimal digits). The chosen WAD is
+imported automatically once the key is available. **Play** stays disabled until
+both inputs are ready. No NAND backup, BootMii `keys.bin`, BIOS or build tools
+are needed for the default route.
 
-Use **Add DLC** for the optional matching DLC WAD. It contains additional
-character, stage and difficulty resources, so the base game does not unlock it
-without that WAD. Imports preserve original tickets and metadata and verify
-decrypted content hashes. Unsupported boot revisions are rejected. No game,
-DLC, key, NAND or DSP firmware is included.
+The **DLC** selector below the game WAD accepts multiple files or a folder.
+DLC is optional; its additional character, stage and difficulty resources are
+unavailable without the matching WAD. Imports verify decrypted content hashes
+and preserve original tickets, metadata and native progress. No game, DLC,
+key, NAND or DSP firmware is included.
 
-**Advanced: original system data** retains the full-system alternative. Import
-your supported Wii Menu 4.3U backup or extracted NAND containing the game.
-An encrypted backup needs its matching console keys beside `nand.bin` or in
-its BootMii footer. Each import creates a separate managed copy; switching
-back with **Import game WAD** reuses standalone progress. Existing profiles,
-saves and original input files are preserved. HLE audio needs no DSP firmware.
+The original-system alternative stays hidden until **Settings > Show original
+system options** is enabled. Its backup/folder controls then appear on Home.
+Use a supported Wii Menu 4.3U backup or extracted NAND containing the game;
+an encrypted backup needs matching console keys beside `nand.bin` or in its
+BootMii footer. Imports select a separate managed copy. **Import game WAD**
+returns to standalone progress. Existing profiles, saves and original files
+are preserved.
 
 Your managed NAND, licenses, native progress and launcher choices live in the
 per-user **Mega Man 9** preferences directory. Updates reuse that directory.
