@@ -47,6 +47,8 @@ static int sprite_anchor;
 static bool hud_attested;
 static u64 hud_calls,hud_records;
 static bool spawn_attested;
+static bool bird_spawn_attested,bird_spawn_rejected;
+static u64 bird_entrances;
 static u64 spawn_scans,spawn_bounds;
 static u32 spawn_radius=144;
 static struct {bool ready;s32 x,y;WiiMm9ActivationBounds bounds;} spawn_room;
@@ -197,6 +199,51 @@ static void spawn_room_bounds(CPUState* cpu,s32 x,s32 y) {
 }
 s32 wii_mm9_renderer_spawn_lower(CPUState* cpu,s32 x,s32 y) {
     spawn_room_bounds(cpu,x,y);return spawn_room.bounds.minimum;
+}
+static bool bird_view_bounds(CPUState* cpu,s32 camera_x,WiiMm9ActivationBounds* bounds) {
+    if(!owner || owner->cpu!=cpu || owner->title!=0x0001000157523945ull ||
+       !view_enabled || WIILLR_MM9_RENDERER_MODE<2 || !WIILLR_MM9_FRAME_MODE)return false;
+    u32 width;if(!current_view_width(&width) || width<=256 || bird_spawn_rejected)return false;
+    if(!bird_spawn_attested) {
+        bird_spawn_attested=identity(cpu,0x8006db44,0x130,UINT64_C(0xcd7a322ce8887d2d)) &&
+            identity(cpu,0x8006eac4,0x2a4,UINT64_C(0xf4855bda70d15115)) &&
+            identity(cpu,0x80080484,0xb8,UINT64_C(0xbaf1451d2329ea33));
+        if(!bird_spawn_attested) {
+            bird_spawn_rejected=true;
+            fprintf(stderr,"Native MM9 birds retain original bounds: function identity\n");return false;
+        }
+    }
+    char error[192];const WiiMm9Memory memory={cpu,read_memory};
+    const s32 camera_y=(s32)r32(cpu,0x80304df0u)>>8;
+    return wii_mm9_activation_bounds(memory,camera_x>>8,camera_y,width,bounds,error,sizeof error);
+}
+s32 wii_mm9_renderer_bird_spawn_x(CPUState* cpu,s32 camera_x,s32 original_offset) {
+    const s32 original=(s32)((u32)camera_x+(u32)original_offset);
+    if(original_offset!=32767 && original_offset!=-32768)return original;
+    WiiMm9ActivationBounds bounds;if(!bird_view_bounds(cpu,camera_x,&bounds))return original;
+    /* The type-2a generator already uses widened admission. Its subtype-one
+     * flying child originally starts at camera +/-128 pixels, which is inside
+     * a wider view. Reuse admission's sixteen-pixel padding and room clipping;
+     * falling rocks and all later flight/attack logic keep their own positions. */
+    ++bird_entrances;
+    return original_offset>0?(s32)(((u32)bounds.maximum+1u)*256u):
+                             (s32)(((u32)bounds.minimum-1u)*256u);
+}
+u32 wii_mm9_renderer_bird_cull_distance(CPUState* cpu,u32 actor,u32 original) {
+    if(actor<0x80000000u || actor>0x81800000u-0x68u)return original;
+    const s32 camera_x=(s32)r32(cpu,0x80304decu);
+    WiiMm9ActivationBounds bounds;if(!bird_view_bounds(cpu,camera_x,&bounds))return original;
+    const s64 x=(s32)r32(cpu,actor+0x60),y=(s32)r32(cpu,actor+0x64);
+    const s64 minimum=(s64)bounds.minimum*256,maximum=(s64)bounds.maximum*256;
+    const s64 horizontal=x<minimum?minimum-x:x>maximum?x-maximum:0;
+    s64 vertical=y-(s32)r32(cpu,0x80304df0u);
+    if(vertical<0)vertical=-vertical;
+    vertical=vertical>0x7000?vertical-0x7000:0;
+    /* Retain the original vertical +/-112-pixel contract and the caller's
+     * eight-pixel retirement tolerance. Only this family's horizontal view
+     * grows; otherwise its new offscreen entrance would retire immediately. */
+    const u64 distance=(u64)(horizontal>vertical?horizontal:vertical);
+    return distance>UINT32_MAX?UINT32_MAX:(u32)distance;
 }
 s32 wii_mm9_renderer_spawn_upper(CPUState* cpu,s32 x,s32 y) {
     spawn_room_bounds(cpu,x,y);return spawn_room.bounds.maximum;
@@ -377,6 +424,7 @@ bool wii_mm9_renderer_hook_start(WiiGx* gx,const GcWiiNativeRenderApi* render,co
     sprite_calls=sprite_records=sprite_margins=sprite_oracle_checked=0;
     hud_anchor_count=0;hud_attested=false;sprite_anchor=0;hud_calls=hud_records=0;
     spawn_attested=false;spawn_radius=144;spawn_scans=spawn_bounds=0;
+    bird_spawn_attested=bird_spawn_rejected=false;bird_entrances=0;
     memset(&spawn_room,0,sizeof spawn_room);spawn_room_clamps=spawn_room_fallbacks=0;
     const char* sprite_check=getenv("WIILLR_MM9_SPRITES_ORACLE");
     sprite_oracle=sprite_check && !strcmp(sprite_check,"1");
@@ -393,6 +441,9 @@ void wii_mm9_renderer_hook_invalidate(u32 address,u32 size) {
     if(a<0xe88e4 && (u64)a+size>0xe8700)sprite_attested=false;
     if(a<0x24748 && (u64)a+size>0x24620)hud_attested=false;
     if(a<0xea870 && (u64)a+size>0xea2e4)spawn_attested=false;
+    if(a<0x6dc74 && (u64)a+size>0x6db44)bird_spawn_attested=bird_spawn_rejected=false;
+    if((a<0x6ed68 && (u64)a+size>0x6eac4) ||
+       (a<0x8053c && (u64)a+size>0x80484))bird_spawn_attested=bird_spawn_rejected=false;
     if(a<0x9edec && (u64)a+size>0x9e974)camera_attested=false;
 }
 int wii_mm9_renderer_hook_call(CPUState* cpu,u32 address) {
@@ -459,9 +510,10 @@ int wii_mm9_renderer_hook_dispatch(CPUState* cpu,u32 address) {
 void wii_mm9_renderer_hook_stop(void) {
     if(!owner)return;WiiMm9ScreenStatus status={0};wii_mm9_screen_status(screen_renderer,&status);
     printf("{\"native_mm9_activation\":1,\"wide_scans\":%llu,\"wide_bounds\":%llu,\"radius\":%u,"
-        "\"room_clamps\":%llu,\"room_fallbacks\":%llu}\n",
+        "\"room_clamps\":%llu,\"room_fallbacks\":%llu,\"bird_entrances\":%llu}\n",
         (unsigned long long)spawn_scans,(unsigned long long)spawn_bounds,spawn_radius,
-        (unsigned long long)spawn_room_clamps,(unsigned long long)spawn_room_fallbacks);
+        (unsigned long long)spawn_room_clamps,(unsigned long long)spawn_room_fallbacks,
+        (unsigned long long)bird_entrances);
     printf("{\"native_mm9_sprites\":1,\"calls\":%llu,\"guest_records\":%llu,\"margin_records\":%llu,\"oracle_checked\":%llu}\n",
         (unsigned long long)sprite_calls,(unsigned long long)sprite_records,(unsigned long long)sprite_margins,(unsigned long long)sprite_oracle_checked);
     printf("{\"native_mm9_hud\":1,\"calls\":%llu,\"records\":%llu}\n",(unsigned long long)hud_calls,(unsigned long long)hud_records);

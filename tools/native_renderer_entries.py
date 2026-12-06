@@ -24,6 +24,8 @@ def main():
         pages['overlay_8009D000_hD295BDE95AA6CA50.c']=[]
         pages['overlay_800E8000_hB0FDEF9B22C93FE2.c']=[0x800e8024,0x800e8700,0x800e88d8]
         pages['overlay_800EA000_hA12005351E132861.c']=[0x800ea2e4]
+        pages['overlay_8006D000_h02DCDA8CEA80E5E7.c']=[]
+        pages['overlay_8006E000_hCD847B23A2DF7BFA.c']=[]
         pages['overlay_800A7000_hF8A0C39E65D5F103.c']=[0x800a7764,0x800a77c4]
         pages['overlay_80083000_h748FAA87F633CA31.c']=[0x80083730]
         pages['overlay_80113000_hB4BBDB2F39E5B955.c']=[0x801131a8]
@@ -74,6 +76,22 @@ def main():
         marker=f'\nlabel_{address:08X}:\n'
         if text.count(marker)!=1:raise ValueError('Native frame marker missing or duplicated')
         text=text.replace(marker,marker+f'    wii_mm9_renderer_frame_marker(ctx,0x{address:08X}u);\n',1)
+    if source.name=='overlay_8006D000_h02DCDA8CEA80E5E7.c':
+        # Only the type-2a factory's flying child uses these camera-relative
+        # coordinates. Rock/projectile children continue copying their parent.
+        for address,immediate in ((0x8006dbb8,32767),(0x8006dbd0,-32768)):
+            marker=f'\nlabel_{address:08X}:\n'
+            begin=text.index(marker)+len(marker);end=text.index('\nlabel_',begin)
+            section=text[begin:end]
+            original=f'ctx->gpr[0] = ctx->gpr[3] + (u32)(s32)({immediate});'
+            if section.count(original)!=1:raise ValueError('Original bird entrance position differs')
+            replacement=f'ctx->gpr[0] = (u32)wii_mm9_renderer_bird_spawn_x(ctx,(s32)ctx->gpr[3],{immediate});'
+            text=text[:begin]+section.replace(original,replacement)+text[end:]
+    if source.name=='overlay_8006E000_hCD847B23A2DF7BFA.c':
+        marker='\nlabel_8006EB24:\n'
+        if text.count(marker)!=1:raise ValueError('Original bird retirement bound differs')
+        text=text.replace(marker,marker+
+            '    ctx->gpr[3] = wii_mm9_renderer_bird_cull_distance(ctx,ctx->gpr[29],ctx->gpr[3]);\n',1)
     if source.name=='overlay_800EA000_hA12005351E132861.c':
         # Preserve scan/allocation/flags and the original instruction clock.
         # Admission, retention and respawn share the selected horizontal view.
