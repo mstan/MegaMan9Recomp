@@ -149,11 +149,13 @@ template<class Put> WiiMm9Frame compose(const Reader& r,unsigned width,Put put,
     WiiMm9Frame out{};std::array<Layer,4> layers{};
     NativePalette background_palette{r,0},sprite_palette{r,1};
     const int left=int(width-256)/2;
-    // The original weapon screen is a fixed-size panel, not a scrolling world.
-    // Keep its layout centered instead of repeating its maps into the margins.
+    // Intro/title artwork moves through the edges of its original canvas.
+    // Repeating those edge pixels smears the entrance/exit into the margins.
+    // Keep it and the fixed-size weapon panel centered with opaque black bars
+    // supplied by the presentation service's zero-coverage contract.
     const auto scene=r.u16(0x803140c0);
-    const bool centered_panel=scene==0x0101,stage_selection=scene==0x0202;
-    const bool finite_canvas=scene==0x0000 || stage_selection;
+    const bool centered_panel=scene==0x0000 || scene==0x0101,stage_selection=scene==0x0202;
+    const bool finite_canvas=stage_selection;
     const auto config=r.u32(world+0x40),flags=r.u32(world),enabled=r.u32(config)>>8;
     const auto graphics=r.u32(resources+0x258);
     for(unsigned order=0;order<4;++order) {
@@ -239,7 +241,7 @@ template<class Put> WiiMm9Frame compose(const Reader& r,unsigned width,Put put,
                 const unsigned stop=centered_panel?unsigned(left+256):width;
                 for(unsigned x=centered_panel?unsigned(left):0;x<stop;) {
                     if(!world_visible[x]){++x;continue;}
-                    // Intro/title and stage selection are finite canvases.
+                    // Stage selection is a finite canvas.
                     // Extend their visible edge columns instead of wrapping
                     // dialogue, portraits or labels into the new margins.
                     const int column=finite_canvas?std::clamp(int(x)-left,0,255):int(x)-left;

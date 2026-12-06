@@ -50,7 +50,7 @@ profile or a test save.
 Fresh display settings use **Fit to screen**. Original 4:3, 16:9 and 21:9 are
 also available. Explicit saved choices persist. The internal-resolution setting
 controls native GPU geometry independently of the bitmap artwork's detail.
-The intro and menu layout support both Wii 4:3 and widescreen system settings.
+The intro and title sequence keep their original 4:3 framing, with pillarboxes in wider windows. Menus and gameplay retain their adaptive layouts. Both Wii 4:3 and widescreen system settings are supported.
 
 **F1** opens in-session settings and pauses the game. **Resume** returns to the
 same point and preserves a manually resized window. Configure keyboard and

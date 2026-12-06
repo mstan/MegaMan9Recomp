@@ -183,8 +183,10 @@ void finite_canvas_contract() {
             if(x>=left && x<left+256)continue;
             const auto* p=view.data()+(y*width+x)*4;
             const uint32_t color=uint32_t(p[0])<<16|uint32_t(p[1])<<8|p[2];
-            require(color==(x<left?0xff0000u:0x0000ffu),
-                    "Finite intro and menu backgrounds extend edge columns without repeating maps or sprites");
+            if(scene==0x0000u)
+                require(color==0 && p[3]==0,"Intro/title margins are pillarboxed, including moving edge artwork");
+            else require(color==(x<left?0xff0000u:0x0000ffu),
+                    "Stage selection extends edge columns without repeating maps or sprites");
         }
     }
   }
