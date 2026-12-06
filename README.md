@@ -19,18 +19,24 @@ original detail.*
 
 ## First launch
 
-Extract the complete package and open **Mega Man 9**. Choose your own supported
-USA game WAD and **Import game WAD**. Use **Add DLC** for an optional matching
-DLC WAD, then launch. Import preserves the original ticket and metadata and
-verifies decrypted content hashes. Unsupported boot revisions are rejected.
-No game WAD, DLC, NAND or DSP firmware is included.
+Extract the complete package and open **Mega Man 9**. On Home, select your own
+**Wii common key** (a 16-byte file or 32 hexadecimal digits), then **Import game
+WAD** with your original USA game WAD. Press **Play**. The package contains
+compiled game code; it validates and imports your data automatically. The
+default route needs no NAND backup, console keys, BIOS or build tools.
 
-On first launch, select your original BootMii Wii backup under **Wii system
-backup**, then choose **Import system backup**. The application reads the
-required system data automatically and remembers it in your player preferences.
-Use a backup with BootMii's appended system data. No key or backup content is included in the release. The same original backup
-can supply system data when building your original channel from source. HLE audio uses the
-firmware-free coefficient path.
+Use **Add DLC** for the optional matching DLC WAD. It contains additional
+character, stage and difficulty resources, so the base game does not unlock it
+without that WAD. Imports preserve original tickets and metadata and verify
+decrypted content hashes. Unsupported boot revisions are rejected. No game,
+DLC, key, NAND or DSP firmware is included.
+
+**Advanced: original system data** retains the full-system alternative. Import
+your supported Wii Menu 4.3U backup or extracted NAND containing the game.
+An encrypted backup needs its matching console keys beside `nand.bin` or in
+its BootMii footer. Each import creates a separate managed copy; switching
+back with **Import game WAD** reuses standalone progress. Existing profiles,
+saves and original input files are preserved. HLE audio needs no DSP firmware.
 
 Your managed NAND, licenses, native progress and launcher choices live in the
 per-user **Mega Man 9** preferences directory. Updates reuse that directory.

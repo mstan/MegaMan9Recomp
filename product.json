@@ -23,7 +23,7 @@
   },
   "empty_profile_check": {
     "returncode": 2,
-    "stderr_contains": "import the supported Mega Man 9 (USA) WAD first"
+    "stderr_contains": "import the supported original game WAD first"
   },
   "source_providers": [
     {
