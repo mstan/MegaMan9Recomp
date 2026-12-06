@@ -58,6 +58,9 @@ gamepad mappings under **Controller**. The shared Controller page retains a
 HOME binding row, but this package ignores that input because the original
 Wii HOME menu is disabled.
 
+**Skip Wii Remote warning** is enabled by default on the **Mods** page.
+The game starts at the Capcom logo; turn it off to restore the original warning.
+
 The **Mods** page provides optional character switching and quick weapon
 switching, both disabled by default:
 

@@ -10,6 +10,9 @@ void wii_mm9_mods_bind(WiiGx*);
 /* Called before the original native entry. True means PC was redirected. */
 void wii_mm9_mods_invalidate(u32 address,u32 size);
 bool wii_mm9_mods_dispatch(CPUState*,u32 pc);
+/* Verified startup seam, after original screen initialization. The generated
+ * caller continues at the original Capcom-logo setup only on success. */
+bool wii_mm9_mods_skip_remote_warning(CPUState*);
 /* Original stage pause predicate. Only freezes world update; native rendering,
  * audio and host controls stay live while the owned teleport effect advances. */
 bool wii_mm9_mods_stage_frozen(CPUState*);

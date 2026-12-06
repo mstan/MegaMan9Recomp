@@ -5,6 +5,7 @@
  * original. Host-side health/ammo banks last for this running session only. */
 #include "wiillr/mm9_mods.h"
 #include "wiillr/mm9_dlc.h"
+#include "wiillr/startup_mods.h"
 #include "memory/memory.h"
 #include "cpu/native_code.h"
 #include <stdatomic.h>
@@ -45,6 +46,7 @@ static WiiGx* owner;
 static bool character_mod,weapon_mod;
 static struct {
     bool attested,rejected,minus_down,long_sent,pending_character,reset_pending;
+    bool startup_attested,startup_rejected;
     u32 skip_pc,resume,player,field,last_field,hold_fields,step,target_weapon;
     unsigned load_index,load_type;u32 loader_return,resource_error;
     ResidentFile resident[4][2];
@@ -88,12 +90,37 @@ bool wii_mm9_mods_stage_frozen(CPUState* c) {
 }
 void wii_mm9_mods_invalidate(u32 address,u32 size) {
     const u32 a=address&0x1fffffffu;const u64 end=(u64)a+size;
+    if(a<0x2baf4u && end>0x2b434u)state.startup_attested=state.startup_rejected=false;
     for(unsigned k=0;k<sizeof code_heads/sizeof code_heads[0];++k) {
         const u32 head=code_heads[k][0]&0x1fffffffu;
         if(a<(u64)head+64 && end>head) {
             state.attested=state.rejected=false;return;
         }
     }
+}
+bool wii_mm9_mods_skip_remote_warning(CPUState* c) {
+    if(!wii_startup_skip_remote_warning() || !owner || owner->cpu!=c ||
+       owner->title!=0x0001000157523945ull || state.startup_rejected)return false;
+    const u32 object=c->gpr[30],screen=c->gpr[31];
+    if(!ram(c,object,0x330) || screen!=object+0x26cu || r8(c,object+5)!=1)return false;
+    if(!state.startup_attested) {
+        if(!ram(c,0x8002b434u,0x6c0))return false;
+        gcn_native_code_watch(0x8002b434u,0x6c0);
+        u64 hash=UINT64_C(14695981039346656037);
+        for(u32 n=0;n<0x6c0;++n)hash=(hash^r8(c,0x8002b434u+n))*UINT64_C(1099511628211);
+        if(hash!=UINT64_C(0x528e09d44cc60606)) {
+            state.startup_rejected=true;
+            fprintf(stderr,"MM9 startup mod: unsupported original warning routine\n");return false;
+        }
+        state.startup_attested=true;
+    }
+    /* Phase zero and the original screen initializer have already run.
+     * Use their regional fade speed, mark the completed warning, then enter
+     * the original phase-four tail which selects/fades in the Capcom image.
+     * Do not skip either company logo or inject a controller press. */
+    w32(c,screen+0x4c,r32(c,screen+0x60)*8u);
+    w8(c,0x80316d2du,1);w8(c,object+5,4);
+    fprintf(stderr,"[startup-mod] skipped Wii Remote warning\n");return true;
 }
 static bool identity(CPUState* c) {
     if(state.attested || state.rejected)return state.attested;

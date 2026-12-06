@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "wiillr/launcher_mods.h"
+#include "wiillr/startup_mods.h"
 #include "wiillr/mm9_mods.h"
 #include "wiillr/fs.h"
 #include <recomp_persistence/atomic_file.h>
@@ -20,17 +21,19 @@ static int feature_index(const char* pkg,const char* id) {
     for(int n=0;n<2;n++)if(!strcmp(id,ids[n]))return n;
     return -1;
 }
-static int count(void* context){(void)context;return 2;}
-static int package_count(void* context){(void)context;return 1;}
+static int count(void* context){(void)context;return 3;}
+static int package_count(void* context){(void)context;return 2;}
 static int package_get(void* context,int n,RecompLauncherCModPackage* out) {
-    (void)context;if(n || !out)return 0;memset(out,0,sizeof *out);
+    (void)context;if(n==1)return wii_startup_mods_package_get(out);
+    if(n || !out)return 0;memset(out,0,sizeof *out);
     snprintf(out->id,sizeof out->id,"%s",package);strcpy(out->version,"1.0");
     strcpy(out->name,"Mega Man 9 gameplay");strcpy(out->license,"GPL-3.0-or-later");
     strcpy(out->description,"Optional character exchange and shoulder weapon selection.");
     out->enabled=state.staged[0] || state.staged[1];return 1;
 }
 static int get(void* context,int n,RecompLauncherCModFeature* out) {
-    (void)context;if(n<0 || n>1 || !out)return 0;memset(out,0,sizeof *out);
+    (void)context;if(n==2)return wii_startup_mods_feature_get(out);
+    if(n<0 || n>1 || !out)return 0;memset(out,0,sizeof *out);
     snprintf(out->id,sizeof out->id,"%s",ids[n]);snprintf(out->package_id,sizeof out->package_id,"%s",package);
     strcpy(out->package_version,"1.0");strcpy(out->package_name,"Mega Man 9 gameplay");
     snprintf(out->name,sizeof out->name,"%s",names[n]);snprintf(out->description,sizeof out->description,"%s",descriptions[n]);
@@ -42,6 +45,7 @@ static int get(void* context,int n,RecompLauncherCModFeature* out) {
 }
 static int enable(void* context,const char* pkg,const char* id,int on) {
     (void)context;int n=feature_index(pkg,id);state.error[0]=0;
+    if(wii_startup_mods_matches(pkg,id))return wii_startup_mods_enable(on);
     if(n<0)return 0;
     if(!n && on && !state.dlc){strcpy(state.error,"Install the Proto Man DLC first.");return 0;}
     state.staged[n]=on!=0;return 1;
@@ -49,6 +53,9 @@ static int enable(void* context,const char* pkg,const char* id,int on) {
 static int commit(void* context,const char* image) {
     (void)context;(void)image;state.error[0]=0;
     if(state.staged[0] && !state.dlc){strcpy(state.error,"The Proto Man DLC is unavailable.");return 0;}
+    if(!wii_startup_mods_commit()) {
+        snprintf(state.error,sizeof state.error,"%s",wii_startup_mods_error());return 0;
+    }
     char data[96];int size=snprintf(data,sizeof data,"character-switch=%d\nweapon-cycle=%d\n",state.staged[0],state.staged[1]);
     if(!recomp_atomic_file_store(state.path,data,(size_t)size)) {
         snprintf(state.error,sizeof state.error,"Cannot save mod settings.");return 0;
@@ -72,6 +79,7 @@ static const RecompLauncherCModProvider provider={.package_count=package_count,.
 
 bool wii_launcher_mods_prepare(RecompLauncherCGameInfo* game,const char* directory,const char* nand) {
     memset(&state,0,sizeof state);
+    if(!wii_startup_mods_prepare(directory))return false;
     if(snprintf(state.path,sizeof state.path,"%s/gameplay-mods.cfg",directory)>=(int)sizeof state.path)return false;
     size_t size=0;char* saved=SDL_LoadFile(state.path,&size);
     if(saved && size<4096 && !memchr(saved,0,size)) {
@@ -97,8 +105,9 @@ bool wii_launcher_mods_prepare(RecompLauncherCGameInfo* game,const char* directo
     game->mods=&provider;return true;
 }
 void wii_launcher_mods_start(void) {
+    wii_startup_mods_start();
     memcpy(state.running,state.staged,sizeof state.running);
     wii_mm9_mods_configure(state.running[0]!=0,state.running[1]!=0);
 }
-void wii_launcher_mods_in_session(void){state.in_session=true;}
+void wii_launcher_mods_in_session(void){state.in_session=true;wii_startup_mods_in_session();}
 void wii_launcher_mods_dlc_installed(void){state.dlc=true;}

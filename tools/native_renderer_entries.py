@@ -30,7 +30,8 @@ def main():
         markers['overlay_8009D000_hD295BDE95AA6CA50.c']=[0x8009dcb8,0x8009de3c]
     if args.gameplay:
         if args.frame_owner:raise ValueError('Gameplay and graphics seams are selected separately')
-        pages={'overlay_80089000_h85E6611173071FCD.c':[]}
+        pages={'overlay_80089000_h85E6611173071FCD.c':[],
+               'overlay_8002B000_h1E708778E2F3D782.c':[]}
         markers={}
     if source.name not in pages:raise ValueError('MM9 native entry requires its original verified page')
     header=source.parent.parent/'generated_abi.h'
@@ -40,7 +41,7 @@ def main():
         raise ValueError('Prepared MM9 entry/header seam differs')
     owner_header='wiillr/mm9_mods.h' if args.gameplay else 'wiillr/mm9_renderer_hook.h'
     text=text.replace(include,'#include "'+header.as_posix()+'"\n#include "'+owner_header+'"',1)
-    if args.gameplay:
+    if args.gameplay and source.name=='overlay_80089000_h85E6611173071FCD.c':
         # The original rlwinm. sets CR for the following pause branch. Raise
         # its existing predicate BEFORE that instruction, never after CR was
         # computed. Native draw/audio/input work remains on the original path.
@@ -48,6 +49,15 @@ def main():
         if text.count(marker)!=1:raise ValueError('Original stage pause predicate differs')
         text=text.replace(marker,marker+
             '    if (wii_mm9_mods_stage_frozen(ctx)) ctx->gpr[31] = 1u;\n',1)
+    if args.gameplay and source.name=='overlay_8002B000_h1E708778E2F3D782.c':
+        # After the original screen initializer, before it binds the warning
+        # image or draws a frame. The verified title hook preserves setup and
+        # chooses the original Capcom-logo continuation. Off falls through.
+        marker='\nlabel_8002B4D8:\n'
+        if text.count(marker)!=1 or text.count('\nlabel_8002B6A0:\n')!=1:
+            raise ValueError('Original startup continuation differs')
+        text=text.replace(marker,marker+
+            '    if (wii_mm9_mods_skip_remote_warning(ctx)) goto label_8002B6A0;\n',1)
     # Same-page BL shadow calls jump to this label directly. Publish the local
     # clock before the host boundary; an accepted HLE return retains its own
     # PC/cycles and discards only the optional host shadow stack. A decline
