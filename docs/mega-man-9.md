@@ -23,7 +23,7 @@ Extract the complete package and open **Mega Man 9**. On Home, select your own
 **Wii common key** (a 16-byte file or 32 hexadecimal digits), then **Import game
 WAD** with your original USA game WAD. Press **Play**. The package contains
 compiled game code; it validates and imports your data automatically. The
-default route needs no NAND backup, console keys, BIOS or build tools.
+default route needs no NAND backup, BootMii `keys.bin`, BIOS or build tools.
 
 Use **Add DLC** for the optional matching DLC WAD. It contains additional
 character, stage and difficulty resources, so the base game does not unlock it
