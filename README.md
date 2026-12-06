@@ -19,18 +19,26 @@ original detail.*
 
 ## First launch
 
-Extract the complete package and open **Mega Man 9**. Choose your own supported
-USA game WAD and **Import game WAD**. Use **Add DLC** for an optional matching
-DLC WAD, then launch. Import preserves the original ticket and metadata and
-verifies decrypted content hashes. Unsupported boot revisions are rejected.
-No game WAD, DLC, NAND or DSP firmware is included.
+Extract the complete package and open **Mega Man 9**. Choose **Import game
+WAD** on Home with your original USA game WAD. In **Settings**, select your
+**Wii common key** (a 16-byte file or 32 hexadecimal digits). The chosen WAD is
+imported automatically once the key is available. **Play** stays disabled until
+both inputs are ready. No NAND backup, BootMii `keys.bin`, BIOS or build tools
+are needed for the default route.
 
-On first launch, select your original BootMii Wii backup under **Wii system
-backup**, then choose **Import system backup**. The application reads the
-required system data automatically and remembers it in your player preferences.
-Use a backup with BootMii's appended system data. No key or backup content is included in the release. The same original backup
-can supply system data when building your original channel from source. HLE audio uses the
-firmware-free coefficient path.
+The **DLC** selector below the game WAD accepts multiple files or a folder.
+DLC is optional; its additional character, stage and difficulty resources are
+unavailable without the matching WAD. Imports verify decrypted content hashes
+and preserve original tickets, metadata and native progress. No game, DLC,
+key, NAND or DSP firmware is included.
+
+The original-system alternative stays hidden until **Settings > Show original
+system options** is enabled. Its backup/folder controls then appear on Home.
+Use a supported Wii Menu 4.3U backup or extracted NAND containing the game;
+an encrypted backup needs matching console keys beside `nand.bin` or in its
+BootMii footer. Imports select a separate managed copy. **Import game WAD**
+returns to standalone progress. Existing profiles, saves and original files
+are preserved.
 
 Your managed NAND, licenses, native progress and launcher choices live in the
 per-user **Mega Man 9** preferences directory. Updates reuse that directory.
@@ -42,13 +50,16 @@ profile or a test save.
 Fresh display settings use **Fit to screen**. Original 4:3, 16:9 and 21:9 are
 also available. Explicit saved choices persist. The internal-resolution setting
 controls native GPU geometry independently of the bitmap artwork's detail.
-The intro and menu layout support both Wii 4:3 and widescreen system settings.
+The intro and title sequence keep their original 4:3 framing, with pillarboxes in wider windows. Menus and gameplay retain their adaptive layouts. Both Wii 4:3 and widescreen system settings are supported.
 
 **F1** opens in-session settings and pauses the game. **Resume** returns to the
 same point and preserves a manually resized window. Configure keyboard and
 gamepad mappings under **Controller**. The shared Controller page retains a
 HOME binding row, but this package ignores that input because the original
 Wii HOME menu is disabled.
+
+**Skip Wii Remote warning** is enabled by default on the **Mods** page.
+The game starts at the Capcom logo; turn it off to restore the original warning.
 
 The **Mods** page provides optional character switching and quick weapon
 switching, both disabled by default:

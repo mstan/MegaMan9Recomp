@@ -3,7 +3,8 @@
   set(_wii_native_owned_pages)
   foreach(_chunk IN LISTS _wii_ppc_chunks)
     get_filename_component(_name "${_chunk}" NAME)
-    if(_name STREQUAL "overlay_80089000_h85E6611173071FCD.c")
+    if(_name STREQUAL "overlay_80089000_h85E6611173071FCD.c" OR
+       _name STREQUAL "overlay_8002B000_h1E708778E2F3D782.c")
       list(APPEND _wii_native_owned_pages "${_name}")
       set(_mm9_gameplay_output "${CMAKE_BINARY_DIR}/native-gameplay-entries/${_name}")
       execute_process(COMMAND "${Python3_EXECUTABLE}" -B "${WIILLR_MM9_ROOT}/tools/native_renderer_entries.py"
