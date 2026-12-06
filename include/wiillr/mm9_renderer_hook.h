@@ -26,4 +26,8 @@ void wii_mm9_renderer_frame_marker(CPUState*,u32);
 u32 wii_mm9_renderer_spawn_radius(void);
 s32 wii_mm9_renderer_spawn_lower(CPUState*,s32 camera_x,s32 camera_y);
 s32 wii_mm9_renderer_spawn_upper(CPUState*,s32 camera_x,s32 camera_y);
+/* Rock-dropping bird factory: place its flying child beyond the visible
+ * connected-room edge. Original view retains the original Q8 placement. */
+s32 wii_mm9_renderer_bird_spawn_x(CPUState*,s32 camera_x_q8,s32 original_offset_q8);
+u32 wii_mm9_renderer_bird_cull_distance(CPUState*,u32 actor,u32 original_distance);
 #endif
