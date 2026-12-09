@@ -7,6 +7,9 @@
 #include <memory/memory.h>
 #include <cpu/native_code.h>
 #include <debug/cost_ring.h>
+#if GCN_COST_RING_ENABLED
+#include <wiillr/review_hook.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -70,6 +73,23 @@ bool wii_mm9_renderer_set_view(WiiGx* gx,WiiMm9View mode) {
 static const u8* read_memory(void*,u32,u32);
 static u32 r32(CPUState*,u32);
 static bool identity(CPUState*,u32,u32,u64);
+static int renderer_hook_call_body(CPUState*,u32);
+#if GCN_COST_RING_ENABLED
+static bool review_renderer_body(const CPUState* cpu,uint32_t address,WiiReviewHookBody body) {
+    if(body!=renderer_hook_call_body || !owner || owner->cpu!=cpu ||
+       WIILLR_MM9_RENDERER_MODE!=2 || !WIILLR_MM9_FRAME_MODE)return false;
+    /* These synchronous C bodies perform renderer work only. The original
+     * guest continuation and the enclosing frame/input orchestration are
+     * outside this certification, including when a hook declines. */
+    switch(address&0x1fffffffu) {
+    case 0xe7308:case 0xd5e50:case 0x9905c:case 0x99200:
+    case 0x99394:case 0x995f0:case 0xd5990:case 0xe8024:
+    case 0x83730:case 0x9b6fc:case 0x1131a8:case 0xe8700:
+    case 0xe88d8:case 0xa7764:case 0xa77c4:case 0xea2e4:return true;
+    default:return false;
+    }
+}
+#endif
 static bool current_view_width(u32* width) {
     *width=view_enabled?view_fixed_width:256;
     if(*width)return true;
@@ -431,7 +451,11 @@ bool wii_mm9_renderer_hook_start(WiiGx* gx,const GcWiiNativeRenderApi* render,co
 #if WIILLR_MM9_FRAME_MODE
     owned_reset();
 #endif
-    oracle_directory=getenv("WIILLR_MM9_ORACLE_DIRECTORY");if(WIILLR_MM9_RENDERER_MODE==1 && oracle_directory)oracle_entry=malloc(gx->cpu->ram_size);return true;
+    oracle_directory=getenv("WIILLR_MM9_ORACLE_DIRECTORY");if(WIILLR_MM9_RENDERER_MODE==1 && oracle_directory)oracle_entry=malloc(gx->cpu->ram_size);
+#if GCN_COST_RING_ENABLED
+    wii_review_hook_classifier(review_renderer_body);
+#endif
+    return true;
 }
 void wii_mm9_renderer_hook_invalidate(u32 address,u32 size) {
 #if WIILLR_MM9_FRAME_MODE
@@ -446,7 +470,7 @@ void wii_mm9_renderer_hook_invalidate(u32 address,u32 size) {
        (a<0x8053c && (u64)a+size>0x80484))bird_spawn_attested=bird_spawn_rejected=false;
     if(a<0x9edec && (u64)a+size>0x9e974)camera_attested=false;
 }
-int wii_mm9_renderer_hook_call(CPUState* cpu,u32 address) {
+static int renderer_hook_call_body(CPUState* cpu,u32 address) {
     if(WIILLR_MM9_RENDERER_MODE==0)return 0;
     if(!owner || owner->cpu!=cpu)return 0;const u32 physical=address&0x1fffffffu;
     const int sprite=sprite_call(cpu,physical);if(sprite)return sprite;
@@ -496,6 +520,13 @@ int wii_mm9_renderer_hook_call(CPUState* cpu,u32 address) {
      * compositor's caller through the original LR. */
     cpu->gpr[3]=2;cpu->gpr[4]=0x8039b240;cpu->gpr[5]=3;cpu->pc=0x800d5c38;++cpu->cycles;++frames;return 1;
 }
+int wii_mm9_renderer_hook_call(CPUState* cpu,u32 address) {
+#if GCN_COST_RING_ENABLED
+    return wii_review_hook_call(cpu,address,renderer_hook_call_body);
+#else
+    return renderer_hook_call_body(cpu,address);
+#endif
+}
 int wii_mm9_renderer_hook_dispatch(CPUState* cpu,u32 address) {
     /* Screen calls are intercepted at their verified generated label, which
      * also covers internal same-page BLs. Avoid counting a declined call at
@@ -508,7 +539,11 @@ int wii_mm9_renderer_hook_dispatch(CPUState* cpu,u32 address) {
     return p==(SCREEN&0x1fffffffu)?0:wii_mm9_renderer_hook_call(cpu,address);
 }
 void wii_mm9_renderer_hook_stop(void) {
-    if(!owner)return;WiiMm9ScreenStatus status={0};wii_mm9_screen_status(screen_renderer,&status);
+    if(!owner)return;
+#if GCN_COST_RING_ENABLED
+    wii_review_hook_classifier(NULL);
+#endif
+    WiiMm9ScreenStatus status={0};wii_mm9_screen_status(screen_renderer,&status);
     printf("{\"native_mm9_activation\":1,\"wide_scans\":%llu,\"wide_bounds\":%llu,\"radius\":%u,"
         "\"room_clamps\":%llu,\"room_fallbacks\":%llu,\"bird_entrances\":%llu}\n",
         (unsigned long long)spawn_scans,(unsigned long long)spawn_bounds,spawn_radius,
